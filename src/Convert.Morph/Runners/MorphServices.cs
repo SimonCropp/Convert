@@ -11,6 +11,11 @@ static class MorphServices
         PackServices.Add(_ => new MorphInterop(_.GetRequiredService<IJSRuntime>()));
         var http = services.GetRequiredService<HttpClient>();
         MorphFonts.Provider ??= () => FontStore.EnsureAsync(http);
+
+        // PDF for ConversionService.ToPdf and the editor's File menu (Morph.Blazor.Pdf). AddMorphPdf only
+        // sets process-wide state on ConversionService and ignores the collection, so a throwaway one lets
+        // it run here, after startup, once the pack has loaded.
+        new ServiceCollection().AddMorphPdf();
     }
 }
 

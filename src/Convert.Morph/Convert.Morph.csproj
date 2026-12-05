@@ -5,11 +5,13 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
-  <!-- Morph.Blazor brings Morph, Morph.ImageSharp, Morph.Pdf (Krilla), AngleSharp, the SixLabors set and
-       OpenXml, plus buildTransitive targets that root the reflection-heavy ones for a trimmed publish. -->
+  <!-- Morph.Blazor brings Morph, Morph.ImageSharp, AngleSharp, the SixLabors set and OpenXml, plus
+       buildTransitive targets that root the reflection-heavy ones for a trimmed publish. PDF output is a
+       package of its own since Morph 1.34: Morph.Blazor.Pdf brings Morph.Pdf (Krilla). -->
   <ItemGroup>
     <ProjectReference Include="..\Convert.Core\Convert.Core.csproj" />
     <PackageReference Include="Morph.Blazor" />
+    <PackageReference Include="Morph.Blazor.Pdf" />
     <PackageReference Include="IconifyBundle.Blazor" />
     <PackageReference Include="IconifyBundle.Lucide" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" />

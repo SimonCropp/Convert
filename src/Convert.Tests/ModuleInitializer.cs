@@ -1,3 +1,5 @@
+using Morph;
+
 static partial class ModuleInitializer
 {
     [ModuleInitializer]
@@ -18,6 +20,9 @@ static partial class ModuleInitializer
         VerifierSettings.AddScrubber("html", _ => _.Replace("<!--!-->", ""));
 
         Fixtures.UseDesktopFonts();
+
+        // What MorphServices.Register does in the browser once the Morph pack loads.
+        new ServiceCollection().AddMorphPdf();
     }
 
     [GeneratedRegex("blazor:elementreference=\"[^\"]*\"", RegexOptions.IgnoreCase)]

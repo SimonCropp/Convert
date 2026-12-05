@@ -117,6 +117,7 @@
     <BlazorWebAssemblyLazyLoad Include="Morph.Blazor.wasm" />
     <BlazorWebAssemblyLazyLoad Include="Morph.wasm" />
     <BlazorWebAssemblyLazyLoad Include="Morph.ImageSharp.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Morph.Blazor.Pdf.wasm" />
     <BlazorWebAssemblyLazyLoad Include="Morph.Pdf.wasm" />
     <BlazorWebAssemblyLazyLoad Include="Krilla.wasm" />
     <!-- Skia: SkiaSharp for raster routes; SVG routes add Svg.Skia and its closure. -->

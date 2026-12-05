@@ -7,12 +7,13 @@ public sealed class MorphPack : IPack
         "A managed Office renderer: lays out Word, Excel and PowerPoint like Office does.",
         "https://github.com/Papyrine/Morph");
 
-    // Every entry loads Morph.Blazor, so Loaded may register its services (see MorphServices).
+    // Every entry loads Morph.Blazor and Morph.Blazor.Pdf, so Loaded may register their services (see MorphServices).
     internal static IReadOnlyList<string> Assemblies { get; } =
     [
         "Morph.Blazor.wasm",
         "Morph.wasm",
         "Morph.ImageSharp.wasm",
+        "Morph.Blazor.Pdf.wasm",
         "Morph.Pdf.wasm",
         "Krilla.wasm",
         "DocumentFormat.OpenXml.wasm",
