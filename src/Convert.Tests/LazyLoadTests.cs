@@ -11,9 +11,15 @@ public class LazyLoadTests
     // Loaded at boot in the browser: the framework, Core and the pack glue, the icon runtime.
     // Referenced in metadata but never loaded at run time, and not a package dependency: Parlot 2 names
     // Roslyn only for its source-generator support.
+    // Referenced in metadata but trimmed out of the published app: nothing the trimmer keeps of
+    // ImageSharp.Drawing reaches PolygonClipper, so it is not shipped, and a lazy entry for it fails the
+    // publish (BLAZORSDK1001). Morph.Blazor rooted it, and so kept it, until 1.42. PolygonClipperIsTrimmedOut
+    // fails if it is shipped again.
     static bool NeverLoaded(string assembly, AssemblyName reference) =>
-        assembly == "Parlot" &&
-        reference.Name!.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal);
+        (assembly == "Parlot" &&
+         reference.Name!.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal)) ||
+        (assembly == "SixLabors.ImageSharp.Drawing" &&
+         reference.Name == "SixLabors.PolygonClipper");
 
     static bool IsEager(AssemblyName name)
     {
@@ -110,6 +116,45 @@ public class LazyLoadTests
             .ToList();
         await Assert.That(listed).IsEquivalentTo(Registry.AllAssemblies);
         await Assert.That(listed.Distinct().Count()).IsEqualTo(listed.Count);
+    }
+
+    // The other half of NeverLoaded's PolygonClipper exception. Should a later Morph or ImageSharp.Drawing
+    // reach PolygonClipper, the trimmer keeps it, and with no lazy entry it would join the boot download
+    // without failing anything. Then declare it again (MorphPack.Assemblies, the csproj lazy list) and drop
+    // the exception. Read from the boot config the publish embeds in dotnet.js, not from _framework, which
+    // keeps the files of earlier publishes.
+    [Test]
+    public async Task PolygonClipperIsTrimmedOut()
+    {
+        var shipped = PublishedAssemblies();
+        await Assert.That(shipped).Contains("SixLabors.ImageSharp.Drawing.wasm");
+        await Assert.That(shipped).DoesNotContain("SixLabors.PolygonClipper.wasm");
+    }
+
+    // Every assembly the published app's boot config names, loaded at boot or on first use.
+    static List<string> PublishedAssemblies()
+    {
+        var script = File.ReadAllText(Path.Combine(Fixtures.Wwwroot, "_framework", "dotnet.js"));
+        const string startMarker = "/*json-start*/";
+        var start = script.IndexOf(startMarker, StringComparison.Ordinal);
+        var end = script.IndexOf("/*json-end*/", StringComparison.Ordinal);
+        if (start < 0 || end < start)
+        {
+            throw new InvalidOperationException("dotnet.js no longer embeds its boot config between json-start and json-end.");
+        }
+
+        using var config = JsonDocument.Parse(script[(start + startMarker.Length)..end]);
+        var resources = config.RootElement.GetProperty("resources");
+        var names = new List<string>();
+        foreach (var group in (string[]) ["coreAssembly", "assembly", "lazyAssembly"])
+        {
+            if (resources.TryGetProperty(group, out var entries))
+            {
+                names.AddRange(entries.EnumerateArray().Select(_ => _.GetProperty("virtualPath").GetString()!));
+            }
+        }
+
+        return names;
     }
 
     // Mono lays a class out (and loads every assembly its fields name) on first touch, so the types touched

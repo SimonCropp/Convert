@@ -6,8 +6,9 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!--
       Trimmed, default (partial) mode: the BCL and the Components framework shrink, every other assembly
-      is kept as published unless it opts in. The reflection-heavy libraries are rooted below and by
-      Morph.Blazor's buildTransitive targets (OpenXml, AngleSharp, the SixLabors set).
+      is kept as published unless it opts in. The reflection-heavy libraries are rooted below. OpenXml,
+      AngleSharp and the SixLabors set opt in and are trimmed: Morph.Blazor stopped rooting them in 1.42,
+      and a publish with SuppressTrimAnalysisWarnings=false shows no trim warning from inside them.
     -->
     <PublishTrimmed>true</PublishTrimmed>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -58,9 +59,8 @@
   <!--
     Rooted whole. Every Convert.* pack is tiny glue whose components are reached only through
     DynamicComponent (a Type), which the trimmer cannot follow. OpenXmlHtml and OpenXmlKit are not
-    verified trim-safe. Morph.Blazor's buildTransitive targets root OpenXml, AngleSharp and the SixLabors
-    set, which also covers OfficeIMO and OpenXmlHtml. Rooting is an ILLink input and
-    lazy loading a manifest input, so an assembly can be both.
+    verified trim-safe, and rooting them also keeps whatever they reach in OpenXml and AngleSharp.
+    Rooting is an ILLink input and lazy loading a manifest input, so an assembly can be both.
   -->
   <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
     <TrimmerRootAssembly Include="OpenXmlHtml" />
@@ -89,7 +89,10 @@
   <!--
     Downloaded on first use, not at boot: the union of every pack entry's Assemblies list (LazyLoadTests
     keeps the two in sync, both directions). A lazy assembly's dependency that is missing here would land
-    in the boot manifest instead, so each entry declares its whole closure.
+    in the boot manifest instead, so each entry declares its whole closure. SixLabors.PolygonClipper is
+    left out: ImageSharp.Drawing references it, but the trimmer removes it, and a lazy entry for an
+    assembly that is not shipped fails the publish (LazyLoadTests.NeverLoaded skips it, and
+    PolygonClipperIsTrimmedOut fails if it is shipped again).
   -->
   <ItemGroup>
     <!-- Shared by several packs. -->
@@ -102,7 +105,6 @@
     <BlazorWebAssemblyLazyLoad Include="SixLabors.ImageSharp.wasm" />
     <BlazorWebAssemblyLazyLoad Include="SixLabors.ImageSharp.Drawing.wasm" />
     <BlazorWebAssemblyLazyLoad Include="SixLabors.Fonts.wasm" />
-    <BlazorWebAssemblyLazyLoad Include="SixLabors.PolygonClipper.wasm" />
     <!-- Markdig. -->
     <BlazorWebAssemblyLazyLoad Include="Markdig.wasm" />
     <!-- Naiad. -->

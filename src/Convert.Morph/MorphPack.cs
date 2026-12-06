@@ -23,7 +23,6 @@ public sealed class MorphPack : IPack
         "SixLabors.ImageSharp.wasm",
         "SixLabors.ImageSharp.Drawing.wasm",
         "SixLabors.Fonts.wasm",
-        "SixLabors.PolygonClipper.wasm",
         "System.IO.Hashing.wasm"
     ];
 
