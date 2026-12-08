@@ -1,8 +1,3 @@
-using System.Globalization;
-using OfficeIMO;
-using OfficeIMO.Markdown;
-using OfficeIMO.MarkdownRenderer;
-
 /// <summary>
 /// Mermaid fences drawn by Naiad. OfficeIMO has no diagram renderer and sets a Mermaid fence as code;
 /// each one becomes a PNG picture instead, sized to the diagram, so OfficeIMO inserts and fits it like any

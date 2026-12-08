@@ -44,12 +44,12 @@ public class MarkdownMermaidTests
     {
         var output = await RunAsync("md-docx-officeimo");
 
-        using var zip = new ZipArchive(new MemoryStream(output.Parts[0].Bytes));
+        await using var zip = new ZipArchive(new MemoryStream(output.Parts[0].Bytes));
         // OfficeIMO keeps pictures in /media, not Word's /word/media.
         var pictures = zip.Entries
             .Where(_ => _.FullName.Contains("media/", StringComparison.Ordinal))
             .ToList();
-        var body = await new StreamReader(zip.GetEntry("word/document.xml")!.Open()).ReadToEndAsync();
+        var body = await new StreamReader(await zip.GetEntry("word/document.xml")!.OpenAsync()).ReadToEndAsync();
 
         // The two diagrams Naiad draws are PNGs; the one it cannot parse stays code, with a note.
         await Assert.That(pictures.Count).IsEqualTo(2);

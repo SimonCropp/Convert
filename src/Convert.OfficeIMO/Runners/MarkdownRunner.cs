@@ -1,9 +1,3 @@
-using OfficeIMO.Html;
-using OfficeIMO.Markdown;
-using OfficeIMO.Markdown.Html;
-using OfficeIMO.MarkdownRenderer;
-using OfficeIMO.Word.Markdown;
-
 /// <summary>Markdown to HTML and Word, and HTML to Markdown.</summary>
 static class MarkdownRunner
 {
@@ -44,7 +38,7 @@ static class MarkdownRunner
         }
 
         progress.Report(new("Writing", "Word"));
-        using var word = document.ToWord(
+        await using var word = document.ToWord(
             new()
             {
                 FailOnLoss = false,

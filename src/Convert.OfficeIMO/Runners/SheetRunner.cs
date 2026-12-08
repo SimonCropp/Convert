@@ -1,5 +1,3 @@
-using OfficeIMO.Excel;
-
 /// <summary>Worksheets to and from CSV and TSV, through OfficeIMO.Excel. Loads OfficeIMO.Excel and OpenXml only.</summary>
 static class SheetRunner
 {

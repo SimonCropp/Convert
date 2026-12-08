@@ -17,7 +17,7 @@ public class IconTests
     public async Task FaviconSetHasEveryFile(string id, bool hasSvg)
     {
         var part = await RunAsync(id);
-        using var archive = new ZipArchive(new MemoryStream(part.Bytes), ZipArchiveMode.Read);
+        await using var archive = new ZipArchive(new MemoryStream(part.Bytes), ZipArchiveMode.Read);
         List<string> expected = ["favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest", "favicon.html"];
         if (hasSvg)
         {
