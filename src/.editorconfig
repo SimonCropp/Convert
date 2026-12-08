@@ -1,3 +1,2 @@
 [*.cs]
 dotnet_diagnostic.BL0016.severity = none
-dotnet_diagnostic.VPW001.severity = error
