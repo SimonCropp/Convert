@@ -109,7 +109,7 @@ public class LazyLoadTests
     [Test]
     public async Task CsprojListIsTheUnionOfEveryEntry()
     {
-        var csproj = XDocument.Load(Path.Combine(ProjectFiles.SolutionDirectory, "Convert.Web", "Convert.Web.csproj"));
+        var csproj = XDocument.Load(ProjectFiles.SolutionDirectory + "Convert.Web" + "Convert.Web.csproj");
         var listed = csproj.Descendants("BlazorWebAssemblyLazyLoad")
             .Select(_ => (string) _.Attribute("Include")!)
             .Order(StringComparer.Ordinal)

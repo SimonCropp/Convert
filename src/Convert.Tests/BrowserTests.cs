@@ -86,7 +86,7 @@ public class BrowserTests
 
     static async Task SettleAsync(IPage page)
     {
-        await page.WaitForSelectorAsync(".drop-zone", new() {Timeout = 120000});
+        await page.WaitForSelectorAsync(".drop-zone", timeout: 120000);
         await page.WaitForLoadStateAsync(LoadState.Load);
     }
 
@@ -123,7 +123,7 @@ public class BrowserTests
 
         // Choosing a Mermaid sample loads Naiad, and only what its preview needs.
         await ChooseSampleAsync(page, "Mermaid/Flowchart");
-        await page.WaitForSelectorAsync(".svg-preview img", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".svg-preview img", timeout: 60000);
         await Assert.That(requested.Order()).IsEquivalentTo(["Naiad", "Parlot"]);
     }
 
@@ -180,7 +180,7 @@ public class BrowserTests
                 MimeType = "text/csv",
                 Buffer = "name,age\nAda,36\n\"Smith, J\",41\n"u8.ToArray()
             });
-        await page.WaitForSelectorAsync(".table-preview td:text-is('Smith, J')", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".table-preview td:text-is('Smith, J')", timeout: 60000);
         await Assert.That(await page.Locator(".chip:text-is('GEOJSON')").CountAsync()).IsEqualTo(0);
         await ConvertAndDownloadAsync(page, "XLSX", null, ".xlsx");
     }
@@ -265,7 +265,7 @@ public class BrowserTests
                 Buffer = input.Bytes
             });
         // The preview: the browser's own, or one decoded by ImageSharp or Skia.
-        await page.WaitForSelectorAsync(".source-pane img", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".source-pane img", timeout: 60000);
         await ConvertAndDownloadAsync(page, target, tool, extension);
     }
 
@@ -279,7 +279,7 @@ public class BrowserTests
         await SettleAsync(page);
         await ChooseSampleAsync(page, "Mermaid/Flowchart");
         var image = page.Locator(".split-preview img");
-        await image.WaitForAsync(new() {Timeout = 60000});
+        await image.WaitForAsync(timeout: 60000);
         var before = await image.GetAttributeAsync("src");
 
         await page.ClickAsync(".split-edit textarea");
@@ -288,7 +288,7 @@ public class BrowserTests
         await page.WaitForFunctionAsync(
             "previous => document.querySelector('.split-preview img')?.getAttribute('src') !== previous",
             before,
-            new() {Timeout = 30000});
+            timeout: 30000);
 
         // Still typing in the same editor, and the render has no error.
         await Assert.That(await page.EvaluateAsync<string>("document.activeElement.tagName")).IsEqualTo("TEXTAREA");
@@ -305,7 +305,7 @@ public class BrowserTests
         await page.GotoAsync(Url);
         await SettleAsync(page);
         await ChooseSampleAsync(page, "Data/JSON");
-        await page.WaitForSelectorAsync(".source-pane textarea", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".source-pane textarea", timeout: 60000);
         await Assert.That(await page.Locator(".split").CountAsync()).IsEqualTo(0);
         await Assert.That(await page.Locator(".text-preview").CountAsync()).IsEqualTo(0);
         await Assert.That(await page.Locator("[role=tab]:visible").CountAsync()).IsEqualTo(0);
@@ -316,7 +316,7 @@ public class BrowserTests
 
         // Back on the source, it is still the editor.
         await page.ClickAsync("[role=tab]:text-is('Edit')");
-        await page.WaitForSelectorAsync(".source-pane textarea", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".source-pane textarea", timeout: 60000);
     }
 
     // A lone tab is nothing to pick: a PDF (no editor) shows none until a result gives it a second.
@@ -328,7 +328,7 @@ public class BrowserTests
         await page.GotoAsync(Url);
         await SettleAsync(page);
         await ChooseSampleAsync(page, "PDF");
-        await page.WaitForSelectorAsync(".chip", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".chip", timeout: 60000);
         await Assert.That(await page.Locator("[role=tab]:visible").CountAsync()).IsEqualTo(0);
 
         await ConvertAndDownloadAsync(page, "TXT", null, ".txt");
@@ -345,7 +345,7 @@ public class BrowserTests
         await page.GotoAsync(Url);
         await SettleAsync(page);
         await ChooseSampleAsync(page, "Mermaid/Flowchart");
-        await page.WaitForSelectorAsync(".split-preview img", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".split-preview img", timeout: 60000);
         await Assert.That(await page.Locator("[role=tab]:visible").CountAsync()).IsEqualTo(0);
     }
 
@@ -357,25 +357,17 @@ public class BrowserTests
         await page.GotoAsync(Url);
         await SettleAsync(page);
         await ChooseSampleAsync(page, "MS Office/Word document");
-        await page.ClickAsync("[role=tab]:text-is('Edit')", new() {Timeout = 60000});
-        await page.WaitForSelectorAsync(".editor-ribbon", new() {Timeout = 60000});
+        await page.ClickAsync("[role=tab]:text-is('Edit')", timeout: 60000);
+        await page.WaitForSelectorAsync(".editor-ribbon", timeout: 60000);
         var lines = page.Locator(".morph-preview .text-line");
 
-        await lines.Filter(
-                new()
-                {
-                    HasTextRegex = new("^PTA$")
-                })
-            .ClickAsync(
-                new()
-                {
-                    Timeout = 60000
-                });
+        await lines.Filter(hasTextRegex: new("^PTA$"))
+            .ClickAsync(timeout: 60000);
         await page.Keyboard.PressAsync("End");
         await page.Keyboard.TypeAsync(" EDITED");
         // Moving on from the paragraph commits what was typed.
-        await lines.Filter(new() {HasText = "Mira Karlsson"}).First.ClickAsync();
-        await page.WaitForSelectorAsync(".editor-dirty", new() {Timeout = 60000});
+        await lines.Filter(hasText: "Mira Karlsson").First.ClickAsync();
+        await page.WaitForSelectorAsync(".editor-dirty", timeout: 60000);
 
         var download = await ConvertAndDownloadAsync(page, "TXT", null, ".txt");
         var text = await File.ReadAllTextAsync(await download.PathAsync());
@@ -399,7 +391,7 @@ public class BrowserTests
 
     static async Task<IDownload> ConvertAndDownloadAsync(IPage page, string target, string? tool, string extension)
     {
-        await page.ClickAsync($".chip:text-is('{target}')", new() {Timeout = 60000});
+        await page.ClickAsync($".chip:text-is('{target}')", timeout: 60000);
         if (tool is not null && await page.Locator(".tool-picker").CountAsync() > 0)
         {
             await page.ClickAsync($".tool-choice label:has-text('{tool}')");
@@ -407,7 +399,7 @@ public class BrowserTests
 
         await page.ClickAsync(".convert-button");
         // Either the result or an error: an error fails fast, with its text.
-        await page.WaitForSelectorAsync(".download-button, .choices-pane .error", new() {Timeout = 240000});
+        await page.WaitForSelectorAsync(".download-button, .choices-pane .error", timeout: 240000);
         if (await page.Locator(".choices-pane .error").CountAsync() > 0)
         {
             throw new InvalidOperationException(await page.Locator(".choices-pane .error").InnerTextAsync());
