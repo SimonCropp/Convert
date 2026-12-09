@@ -5,9 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Blazor, pinned to the .NET 10 runtime the web SDK ships. -->
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
     <PackageVersion Include="IconifyBundle.Blazor" Version="1.3.1" />
     <PackageVersion Include="IconifyBundle.Lucide" Version="1.3.1" />
     <PackageVersion Include="ProjectDefaults" Version="1.0.194" />
@@ -15,8 +15,8 @@
     <!-- Tools wrapped by the packs. -->
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="OpenXmlHtml" Version="1.7.5" />
-    <PackageVersion Include="Morph.Blazor" Version="1.43.0" />
-    <PackageVersion Include="Morph.Blazor.Pdf" Version="1.43.0" />
+    <PackageVersion Include="Morph.Blazor" Version="1.44.0" />
+    <PackageVersion Include="Morph.Blazor.Pdf" Version="1.44.0" />
     <PackageVersion Include="Naiad" Version="2.4.1" />
     <PackageVersion Include="GeoConvert" Version="3.0.0" />
     <PackageVersion Include="OfficeIMO.Word.Pdf" Version="3.6.2" />
@@ -53,7 +53,7 @@
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
 
     <!-- Tests. -->
-    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="Verify.AngleSharp" Version="5.1.2" />
     <PackageVersion Include="Verify.Bunit" Version="14.1.0" />
