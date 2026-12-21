@@ -39,6 +39,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
     <!-- The host `dotnet run` launches; development only. -->
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+    <!-- The start: download retries, the loading screen's version, percentage and failure reason. -->
+    <PackageReference Include="BlazorBoot" />
     <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
     <!-- The icon generator compiles in only the icons a project names, so the app references the pack too. -->
     <PackageReference Include="IconifyBundle.Blazor" />
@@ -173,31 +175,6 @@
       <_SkiaSharpEmscripten3 Include="@(NativeFileReference)" Condition="$([System.String]::Copy('%(FullPath)').Replace('\', '/').Contains('libSkiaSharp.a/3.1.56/'))" />
       <NativeFileReference Remove="@(_SkiaSharpEmscripten3)" />
       <NativeFileReference Include="$(SkiaSharpStaticLibraryPath)/5.0.6/$(_SkiaSharpNativeBinaryType)/*.a" />
-    </ItemGroup>
-  </Target>
-
-  <!--
-    js/version.js: the version the loading screen shows before .NET runs (v0.1.0+b4bbab2), so a page the
-    browser kept from an earlier deploy is plain to see. Written to obj and linked into wwwroot as a
-    static web asset; rewriting index.html after publish would leave its .br/.gz stale.
-  -->
-  <Target Name="WriteVersionScript"
-          BeforeTargets="ResolveProjectStaticWebAssets"
-          DependsOnTargets="InitializeSourceControlInformation">
-    <PropertyGroup>
-      <_ConvertShortSha>$(SourceRevisionId)</_ConvertShortSha>
-      <_ConvertShortSha Condition="$(SourceRevisionId.Length) &gt; 7">$(SourceRevisionId.Substring(0, 7))</_ConvertShortSha>
-      <_ConvertVersionText>v$(Version)</_ConvertVersionText>
-      <_ConvertVersionText Condition="'$(_ConvertShortSha)' != ''">$(_ConvertVersionText)+$(_ConvertShortSha)</_ConvertVersionText>
-      <_ConvertVersionScript>$(IntermediateOutputPath)version.js</_ConvertVersionScript>
-    </PropertyGroup>
-    <WriteLinesToFile File="$(_ConvertVersionScript)"
-                      Lines="window.convertVersion = '$(_ConvertVersionText)'%3B"
-                      Overwrite="true"
-                      WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <Content Include="$(_ConvertVersionScript)" Link="wwwroot\js\version.js" />
-      <FileWrites Include="$(_ConvertVersionScript)" />
     </ItemGroup>
   </Target>
 
