@@ -36,7 +36,7 @@ path-finding with per-hop options.
 - OfficeIMO: no HarfBuzz shaping (a native archive in OfficeIMO's repo, not a package); complex scripts
   (Arabic, Indic) are not shaped. `WasmBuildNative` is already on, so linking it is possible.
 - OfficeIMO: no Noto fallback fonts for CJK, Arabic and symbols; everything maps onto Aptos.
-- OfficeIMO 4.0.0 (the published package) has no public `*WithEvidence` API and its `ExcelDocumentReader` is
+- OfficeIMO 4.0.1 (the published package) has no public `*WithEvidence` API and its `ExcelDocumentReader` is
   internal, so the website converter's automatic 50,000-cell worksheet budget is not applied; "Quick
   preview" (250 rows per sheet) is a manual option. The plan's "Reproducible" PDF profile is not offered.
 - Shapefile (path-based, multi-file) read/write.

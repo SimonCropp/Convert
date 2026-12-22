@@ -146,7 +146,19 @@ static class WordRunner
     static PdfDocument Html(Document document, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel) =>
         Html(document.Text, pdfOptions, onReport, cancel);
 
-    static PdfDocument Html(string html, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel) =>
+    static PdfDocument Html(string html, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel)
+    {
+        try
+        {
+            return LayOutHtml(html, pdfOptions, onReport, cancel);
+        }
+        catch (Exception exception) when (HtmlTableDisplay.IsSpanFailure(exception))
+        {
+            return LayOutHtml(HtmlTableDisplay.AsTables(html), pdfOptions, onReport, cancel);
+        }
+    }
+
+    static PdfDocument LayOutHtml(string html, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel) =>
         HtmlConversionDocument.Parse(html)
             .ToPdf(
             new()

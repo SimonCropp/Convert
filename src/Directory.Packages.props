@@ -20,18 +20,18 @@
     <PackageVersion Include="Morph.Blazor.Pdf" Version="1.48.1" />
     <PackageVersion Include="Naiad" Version="2.4.1" />
     <PackageVersion Include="GeoConvert" Version="3.0.0" />
-    <PackageVersion Include="OfficeIMO.Word.Pdf" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Excel.Pdf" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.PowerPoint.Pdf" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Publisher.Pdf" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Html.Pdf" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.MarkdownRenderer" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Markdown.Html" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Word.Markdown" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Pdf.Word" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Pdf.Excel" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Pdf.PowerPoint" Version="4.0.0" />
-    <PackageVersion Include="OfficeIMO.Pdf" Version="4.0.0" />
+    <PackageVersion Include="OfficeIMO.Word.Pdf" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Excel.Pdf" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.PowerPoint.Pdf" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Publisher.Pdf" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Html.Pdf" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.MarkdownRenderer" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Markdown.Html" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Word.Markdown" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Pdf.Word" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Pdf.Excel" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Pdf.PowerPoint" Version="4.0.1" />
+    <PackageVersion Include="OfficeIMO.Pdf" Version="4.0.1" />
     <PackageVersion Include="SixLabors.ImageSharp" Version="4.1.4" />
     <!--
       Skia, stable. 4.155's targets would link its emscripten 3.1.56 archive, which the .NET 11 SDK's

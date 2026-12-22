@@ -1,3 +1,7 @@
+using OfficeIMO.Html;
+using OfficeIMO.Html.Pdf;
+using OfficeIMO.Pdf;
+
 /// <summary>
 /// Every conversion runs on desktop .NET against a real input (Krilla and ImageSharp have desktop
 /// natives). The Browser pack's canvas conversions need a browser and run in <see cref="BrowserTests"/>;
@@ -106,6 +110,35 @@ public class ConversionTests
         await Assert.That(output.Notes).Contains(_ => _.Contains("'Century Gothic' was substituted", StringComparison.Ordinal));
         await Assert.That(output.Notes).DoesNotContain(_ => _.StartsWith("OfficeIMO.", StringComparison.Ordinal));
         await Assert.That(output.Notes).DoesNotContain(_ => _.Contains("font-stream bytes", StringComparison.Ordinal));
+    }
+
+    const string blockTablePage =
+        """
+        <html><head><style>table{display:block;overflow-x:auto}</style></head><body>
+        <table><tr><td colspan="2">Spanned heading</td></tr><tr><td>Left cell</td><td>Right cell</td></tr></table>
+        </body></html>
+        """;
+
+    // When this fails, OfficeIMO converts these tables itself (https://github.com/EvotecIT/OfficeIMO/pull/4676 has
+    // shipped): delete HtmlTableDisplay, its use in WordRunner.Html, and this test.
+    [Test]
+    public async Task OfficeImoStillRejectsSpansInBlockTables()
+    {
+        var exception = await Assert.That(() => HtmlConversionDocument.Parse(blockTablePage).ToPdf(new()))
+            .Throws<ArgumentException>();
+        await Assert.That(exception!.Message).StartsWith("Canvas structure spans are valid only for table cells");
+    }
+
+    [Test]
+    public async Task HtmlWithSpansInBlockTablesConverts()
+    {
+        var conversion = Registry.Conversions.Single(_ => _.Id == "html-pdf-officeimo");
+        var source = Document.FromText("table.html", blockTablePage, FileTypes.Html);
+        var output = await conversion.RunAsync(source, conversion.CreateOptions(), new Progress<ConversionProgress>(), Cancel.None);
+        using var pdf = PdfDocument.Load(output.Parts.Single().Bytes);
+        var text = pdf.ExtractText();
+        await Assert.That(text).Contains("Spanned heading");
+        await Assert.That(text).Contains("Right cell");
     }
 }
 
