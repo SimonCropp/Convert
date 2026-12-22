@@ -34,7 +34,10 @@ public partial class BrowserTests
         var files = new PhysicalFileProvider(Fixtures.Wwwroot);
         var types = new FileExtensionContentTypeProvider
         {
-            Mappings = {[".wasm"] = "application/wasm"}
+            Mappings =
+            {
+                [".wasm"] = "application/wasm"
+            }
         };
         app.UseDefaultFiles(
             new DefaultFilesOptions
@@ -452,11 +455,15 @@ public partial class BrowserTests
             .AddScrubber("html", ScrubBuildOutput);
     }
 
-    // The build fills in the preload link and the import map with the framework's fingerprinted names and
-    // hashes, which change with every build, and lists the import map's entries in the order of those names.
+    // The build fills in the preload link and the import map with the fingerprinted names and hashes of the
+    // framework and BlazorBoot.lib.module.js, which change with every build, and lists the import map's entries
+    // in the order of those names. boot.js preloads the module from the import map, at the server's address,
+    // whose port changes with every run.
     static void ScrubBuildOutput(StringBuilder builder)
     {
-        var html = Integrity.Replace(Fingerprint.Replace(builder.ToString(), ".{fingerprint}.js"), "sha256-{integrity}");
+        var html = Fingerprint.Replace(builder.ToString(), ".{fingerprint}");
+        html = Integrity.Replace(html, "sha256-{integrity}");
+        html = html.Replace(Url, "{url}/");
         html = ImportMap.Replace(html, SortImportMap);
         builder.Clear().Append(html);
     }
@@ -485,7 +492,7 @@ public partial class BrowserTests
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    [GeneratedRegex(@"\.[a-z0-9]{10}\.js")]
+    [GeneratedRegex(@"\.[a-z0-9]{10}(?=(\.lib\.module)?\.js)")]
     private static partial Regex Fingerprint { get; }
 
     [GeneratedRegex("sha256-[A-Za-z0-9+/]{43}=")]

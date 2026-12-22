@@ -25,12 +25,15 @@
     <!-- Filled in by the build: the framework's fingerprinted modules. -->
     <script type="importmap">{
   "imports": {
+    "./_content/BlazorBoot/BlazorBoot.lib.module.js": "./_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js",
     "./_framework/dotnet.js": "./_framework/dotnet.{fingerprint}.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.{fingerprint}.js",
     "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.{fingerprint}.js"
   },
   "scopes": {},
   "integrity": {
+    "./_content/BlazorBoot/BlazorBoot.lib.module.js": "sha256-{integrity}",
+    "./_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js": "sha256-{integrity}",
     "./_framework/dotnet.js": "sha256-{integrity}",
     "./_framework/dotnet.native.js": "sha256-{integrity}",
     "./_framework/dotnet.native.{fingerprint}.js": "sha256-{integrity}",
@@ -39,6 +42,7 @@
     "./_framework/dotnet.{fingerprint}.js": "sha256-{integrity}"
   }
 }</script>
+    <link rel="modulepreload" href="{url}/_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js" integrity="sha256-{integrity}">
     <title>Convert</title>
   </head>
   <body>
