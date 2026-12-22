@@ -51,9 +51,9 @@ public static class OfficeImoFonts
         {
             var fonts = new OfficeFontFaceCollection()
                 .Add(Family, Regular)
-                .Add(Family, Bold, OfficeFontStyle.Bold)
-                .Add(Family, Italic, OfficeFontStyle.Italic)
-                .Add(Family, BoldItalic, OfficeFontStyle.Bold | OfficeFontStyle.Italic);
+                .Add(Family, Bold, OfficeFontFaceDescriptor.FromStyle(OfficeFontStyle.Bold))
+                .Add(Family, Italic, OfficeFontFaceDescriptor.FromStyle(OfficeFontStyle.Italic))
+                .Add(Family, BoldItalic, OfficeFontFaceDescriptor.FromStyle(OfficeFontStyle.Bold | OfficeFontStyle.Italic));
             foreach (var alias in aliases)
             {
                 fonts.AddAlias(alias, Family);

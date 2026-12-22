@@ -25,29 +25,30 @@ static class WordRunner
     {
         var pdfOptions = PdfProfiles.Create(options.Profile, fonts);
         var notes = new List<string>();
-        OfficeConversionReport report;
+        OfficeConversionReport? report = null;
+        Action<OfficeConversionReport> onReport = _ => report = _;
         using var pdf = document.Type.Id switch
         {
-            "docx" => Word(document, pdfOptions, out report, cancel),
-            "xlsx" => Excel(document, pdfOptions, options.QuickPreview, out report, cancel),
-            "pptx" => PowerPoint(document, pdfOptions, out report, cancel),
-            "pub" => Publisher(document, pdfOptions, fonts, out report, cancel),
-            "html" => Html(document, pdfOptions, fonts, out report, cancel),
-            "md" => Markdown(document, pdfOptions, fonts, diagramFonts, notes, out report, cancel),
-            "txt" => PlainText(document, pdfOptions, fonts, out report, cancel),
+            "docx" => Word(document, pdfOptions, onReport, cancel),
+            "xlsx" => Excel(document, pdfOptions, options.QuickPreview, onReport, cancel),
+            "pptx" => PowerPoint(document, pdfOptions, onReport, cancel),
+            "pub" => Publisher(document, pdfOptions, fonts, onReport, cancel),
+            "html" => Html(document, pdfOptions, onReport, cancel),
+            "md" => Markdown(document, pdfOptions, diagramFonts, notes, onReport, cancel),
+            "txt" => PlainText(document, pdfOptions, onReport, cancel),
             _ => throw new NotSupportedException($"OfficeIMO does not convert {document.Type.DisplayName} to PDF here.")
         };
         cancel.ThrowIfCancellationRequested();
         var bytes = pdf.ToBytes(
             new()
             {
-                AllowLoss = true
+                LossPolicy = OfficeLossPolicy.Report
             },
             cancel);
         return (bytes, [.. notes, .. Reports.Notes(report)]);
     }
 
-    static PdfDocument Word(Document document, PdfCreateOptions pdfOptions, out OfficeConversionReport report, Cancel cancel)
+    static PdfDocument Word(Document document, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel)
     {
         using var stream = new MemoryStream(document.Bytes, writable: false);
         using var word = WordDocument.Load(
@@ -59,67 +60,64 @@ static class WordRunner
         return word.ToPdf(
             new()
             {
-                FailOnLoss = false,
-                PdfOptions = pdfOptions,
-                FontFamily = OfficeImoFonts.Family,
-                ResourcePolicy = PdfResourcePolicy.CreatePortableDeterministic()
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = onReport,
+                PdfOptions = Portable(pdfOptions),
+                // OfficeIMO 4 draws comments in a markup pane beside a scaled-down page; 3.x drew revisions in
+                // the text and left comments out.
+                Markup = WordPdfMarkupView.Inline
             },
-            out report,
             cancel);
     }
 
-    static PdfDocument Excel(Document document, PdfCreateOptions pdfOptions, bool quickPreview, out OfficeConversionReport report, Cancel cancel)
+    static PdfDocument Excel(Document document, PdfCreateOptions pdfOptions, bool quickPreview, Action<OfficeConversionReport> onReport, Cancel cancel)
     {
         using var stream = new MemoryStream(document.Bytes, writable: false);
         using var excel = ExcelDocument.Load(
             stream,
             new()
             {
-                AccessMode = DocumentAccessMode.ReadOnly,
+                AccessMode = OfficeDocumentAccessMode.ReadOnly,
                 PackageSecurity = Security()
             });
         return excel.ToPdf(
             new()
             {
-                FailOnLoss = false,
-                PdfOptions = pdfOptions,
-                FontFamily = OfficeImoFonts.Family,
-                ResourcePolicy = PdfResourcePolicy.CreatePortableDeterministic(),
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = onReport,
+                PdfOptions = Portable(pdfOptions),
                 MaxRowsPerSheet = quickPreview ? maxPreviewRowsPerSheet : null,
-                UseBoundedWorksheetRead = quickPreview
+                WorksheetRead = quickPreview ? ExcelPdfWorksheetRead.Bounded : ExcelPdfWorksheetRead.Full
             },
-            out report,
             cancel);
     }
 
-    static PdfDocument PowerPoint(Document document, PdfCreateOptions pdfOptions, out OfficeConversionReport report, Cancel cancel)
+    static PdfDocument PowerPoint(Document document, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel)
     {
         using var stream = new MemoryStream(document.Bytes, writable: false);
         using var presentation = PowerPointDocument.Load(
             stream,
             new()
             {
-                AccessMode = DocumentAccessMode.ReadOnly,
+                AccessMode = OfficeDocumentAccessMode.ReadOnly,
                 PackageSecurity = Security()
             });
         return presentation.ToPdf(
             new()
             {
-                FailOnLoss = false,
-                PdfOptions = pdfOptions,
-                FontFamily = OfficeImoFonts.Family,
-                ResourcePolicy = PdfResourcePolicy.CreatePortableDeterministic(),
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = onReport,
+                PdfOptions = Portable(pdfOptions),
                 WarnOnPictureAspectRatioDistortion = true
             },
-            out report,
             cancel);
     }
 
-    static PdfDocument Publisher(Document document, PdfCreateOptions pdfOptions, OfficeImoFonts.FontSet fonts, out OfficeConversionReport report, Cancel cancel)
+    static PdfDocument Publisher(Document document, PdfCreateOptions pdfOptions, OfficeImoFonts.FontSet fonts, Action<OfficeConversionReport> onReport, Cancel cancel)
     {
         var load = new PublisherLoadOptions
         {
-            Limits = { MaxInputBytes = (int) maxPackageBytes },
+            MaxInputBytes = maxPackageBytes,
             MaxPages = 128,
             MaxTotalImageBytes = 32 * 1024 * 1024,
             Fonts = fonts.Layout()
@@ -128,39 +126,45 @@ static class WordRunner
         return publication.ToPdf(
             new()
             {
-                PdfOptions = pdfOptions,
-                FailOnLoss = false
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = onReport,
+                PdfOptions = pdfOptions
             },
-            out report,
             cancel);
     }
 
     // Markdown and plain text go through the HTML layout: OfficeIMO's plain-text importer is internal.
-    static PdfDocument Markdown(Document document, PdfCreateOptions pdfOptions, OfficeImoFonts.FontSet fonts, SkiaFonts.Faces? diagramFonts, List<string> notes, out OfficeConversionReport report, Cancel cancel)
+    static PdfDocument Markdown(Document document, PdfCreateOptions pdfOptions, SkiaFonts.Faces? diagramFonts, List<string> notes, Action<OfficeConversionReport> onReport, Cancel cancel)
     {
         var mermaid = diagramFonts is null ? null : MermaidBlocks.HtmlRenderer(diagramFonts, notes);
-        return Html($"<html><body>{MarkdownRunner.ToHtml(document.Text, mermaid)}</body></html>", pdfOptions, fonts, out report, cancel);
+        return Html($"<html><body>{MarkdownRunner.ToHtml(document.Text, mermaid)}</body></html>", pdfOptions, onReport, cancel);
     }
 
-    static PdfDocument PlainText(Document document, PdfCreateOptions pdfOptions, OfficeImoFonts.FontSet fonts, out OfficeConversionReport report, Cancel cancel) =>
-        Html($"<html><body><pre style=\"white-space: pre-wrap; font-family: inherit\">{WebUtility.HtmlEncode(document.Text)}</pre></body></html>", pdfOptions, fonts, out report, cancel);
+    static PdfDocument PlainText(Document document, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel) =>
+        Html($"<html><body><pre style=\"white-space: pre-wrap; font-family: inherit\">{WebUtility.HtmlEncode(document.Text)}</pre></body></html>", pdfOptions, onReport, cancel);
 
-    static PdfDocument Html(Document document, PdfCreateOptions pdfOptions, OfficeImoFonts.FontSet fonts, out OfficeConversionReport report, Cancel cancel) =>
-        Html(document.Text, pdfOptions, fonts, out report, cancel);
+    static PdfDocument Html(Document document, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel) =>
+        Html(document.Text, pdfOptions, onReport, cancel);
 
-    static PdfDocument Html(string html, PdfCreateOptions pdfOptions, OfficeImoFonts.FontSet fonts, out OfficeConversionReport report, Cancel cancel) =>
+    static PdfDocument Html(string html, PdfCreateOptions pdfOptions, Action<OfficeConversionReport> onReport, Cancel cancel) =>
         HtmlConversionDocument.Parse(html)
             .ToPdf(
             new()
             {
-                FailOnLoss = false,
-                PdfOptions = pdfOptions,
-                FontFamily = fonts.PdfFamily(),
-                TextShapingMode = PdfTextShapingMode.LatinLigatures,
-                ResourcePolicy = PdfResourcePolicy.CreatePortableDeterministic()
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = onReport,
+                PdfOptions = Portable(pdfOptions)
             },
-            out report,
             cancel);
+
+    // Word, Excel, PowerPoint and HTML: the bundled Aptos (registered by PdfProfiles) for text that names
+    // no font, and nothing read from the host.
+    static PdfCreateOptions Portable(PdfCreateOptions options)
+    {
+        options.FontFamily = OfficeImoFonts.Family;
+        options.ResourcePolicy = PdfResourcePolicy.CreatePortableDeterministic();
+        return options;
+    }
 
     internal static OfficePackageSecurityOptions Security()
     {
@@ -211,11 +215,11 @@ static class PdfProfiles
         {
             case PdfProfile.Archive:
                 options
-                    .UsePdfA(PdfComplianceProfile.PdfA2B, "und")
+                    .PdfA(PdfComplianceProfile.PdfA2B, "und")
                     .RequireCompliance(PdfComplianceProfile.PdfA2B);
                 break;
             case PdfProfile.Accessible:
-                options.UsePdfUa(PdfComplianceProfile.PdfUa1, "und");
+                options.PdfUa(PdfComplianceProfile.PdfUa1, "und");
                 break;
         }
 
