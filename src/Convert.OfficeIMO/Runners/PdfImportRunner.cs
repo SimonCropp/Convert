@@ -24,24 +24,26 @@ static class PdfImportRunner
 
     static ConversionOutput Word(PdfDocument pdf, string name, Cancel cancel)
     {
+        OfficeConversionReport? report = null;
         using var word = pdf.ToWord(
             new()
             {
-                FailOnLoss = false
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = _ => report = _
             },
-            out var report,
             cancel);
         return new([new(name, word.ToBytes(), FileTypes.Docx)], Reports.Notes(report));
     }
 
     static ConversionOutput Excel(PdfDocument pdf, string name, Cancel cancel)
     {
+        OfficeConversionReport? report = null;
         using var excel = pdf.ToExcel(
             new()
             {
-                FailOnLoss = false
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = _ => report = _
             },
-            out var report,
             cancel);
         List<string> notes = ["Only the tables detected in the PDF are imported.", .. Reports.Notes(report)];
         return new([new(name, excel.ToBytes(), FileTypes.Xlsx)], notes);
@@ -49,14 +51,18 @@ static class PdfImportRunner
 
     static ConversionOutput PowerPoint(PdfDocument pdf, string name, SlideMode mode, OfficeImoFonts.FontSet fonts, Cancel cancel)
     {
+        OfficeConversionReport? report = null;
         using var presentation = pdf.ToPowerPoint(
             new()
             {
-                FailOnLoss = false,
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = _ => report = _,
                 Mode = Mode(mode),
-                RenderFonts = fonts.Layout()
+                PageImages =
+                {
+                    Fonts = fonts.Layout()
+                }
             },
-            out var report,
             cancel);
         using var output = new MemoryStream();
         presentation.Save(output);
@@ -65,22 +71,23 @@ static class PdfImportRunner
 
     static ConversionOutput Html(PdfDocument pdf, string name, Cancel cancel)
     {
+        OfficeConversionReport? report = null;
         var html = pdf.ToHtml(
             new()
             {
-                FailOnLoss = false,
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = _ => report = _,
                 Profile = PdfHtmlProfile.PositionedReview,
                 IncludeLinkAnnotations = true,
                 IncludeFormWidgets = true
             },
-            out var report,
             cancel);
         return new([Document.FromText(name, html, FileTypes.Html)], Reports.Notes(report));
     }
 
     static ConversionOutput Text(PdfDocument pdf, string name, Cancel cancel)
     {
-        var text = pdf.ExtractText(cancel);
+        var text = pdf.ExtractText(cancellationToken: cancel);
         return new(Document.FromText(name, text, FileTypes.Text), Empty(text));
     }
 
@@ -109,19 +116,21 @@ static class PdfImportRunner
 
     static ConversionOutput Png(PdfDocument pdf, Document document, int dpi, OfficeImoFonts.FontSet fonts, Cancel cancel)
     {
+        OfficeConversionReport? report = null;
         var images = pdf.ToImages(
             new()
             {
-                FailOnLoss = false,
+                LossPolicy = OfficeLossPolicy.Report,
+                OnReport = _ => report = _,
                 Format = OfficeImageExportFormat.Png,
-                TargetDpi = dpi,
+                // Scale 1 is 96 DPI.
+                Scale = dpi / 96d,
                 Fonts = fonts.Layout(),
-                MaximumOutputCount = maxPages,
-                MaximumTotalRasterPixels = 250_000_000L,
+                MaxOutputs = maxPages,
+                MaxTotalRasterPixels = 250_000_000L,
                 RenderTimeout = TimeSpan.FromSeconds(30),
-                MaximumDegreeOfParallelism = 1
+                MaxDegreeOfParallelism = 1
             },
-            out var report,
             cancel);
         if (images.Count == 0)
         {
@@ -140,22 +149,22 @@ static class PdfImportRunner
 
     static PdfDocument Open(Document document)
     {
-        using var input = new MemoryStream(document.Bytes, writable: false);
         try
         {
+            // Reads the bytes in place: a Document's bytes never change.
             return PdfDocument.Load(
-                input,
+                document.Bytes,
                 new()
                 {
                     AesCryptographyProvider = OfficeManagedAesCryptographyProvider.Default,
+                    MaxInputBytes = 25L * 1024 * 1024,
                     Limits = new()
                     {
-                        MaxInputBytes = 25L * 1024 * 1024,
                         MaxPages = maxPages
                     }
                 });
         }
-        catch (Exception exception) when (exception is InvalidDataException or FormatException)
+        catch (OfficeInvalidFileException exception)
         {
             throw new UserInputException($"The PDF could not be read: {exception.Message}", exception);
         }

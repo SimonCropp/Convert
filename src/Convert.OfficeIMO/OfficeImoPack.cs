@@ -20,29 +20,28 @@ public sealed class OfficeImoPack : IPack
 
     // Yaml and Toml read front matter.
     static readonly string[] markdown = ["OfficeIMO.Markdown.wasm", "OfficeIMO.Yaml.wasm", "OfficeIMO.Toml.wasm"];
-    static readonly string[] openXml = ["DocumentFormat.OpenXml.wasm", "DocumentFormat.OpenXml.Framework.wasm", "System.IO.Packaging.wasm"];
     static readonly string[] html = ["OfficeIMO.Html.wasm", htmlCore, "OfficeIMO.Html.AngleSharp.wasm", "AngleSharp.wasm", "AngleSharp.Css.wasm"];
 
-    internal static IReadOnlyList<string> WordPdf { get; } = [core, word, .. openXml, pdf, "OfficeIMO.Word.Pdf.wasm"];
-    internal static IReadOnlyList<string> ExcelPdf { get; } = [core, excel, .. openXml, pdf, "OfficeIMO.Excel.Pdf.wasm"];
-    internal static IReadOnlyList<string> PowerPointPdf { get; } = [core, powerPoint, .. openXml, pdf, "OfficeIMO.PowerPoint.Pdf.wasm"];
+    internal static IReadOnlyList<string> WordPdf { get; } = [core, word, pdf, "OfficeIMO.Word.Pdf.wasm"];
+    internal static IReadOnlyList<string> ExcelPdf { get; } = [core, excel, pdf, "OfficeIMO.Excel.Pdf.wasm"];
+    internal static IReadOnlyList<string> PowerPointPdf { get; } = [core, powerPoint, pdf, "OfficeIMO.PowerPoint.Pdf.wasm"];
     internal static IReadOnlyList<string> PublisherPdf { get; } = [core, "OfficeIMO.Publisher.wasm", pdf, "OfficeIMO.Publisher.Pdf.wasm"];
     internal static IReadOnlyList<string> HtmlPdf { get; } = [core, .. html, pdf, "OfficeIMO.Html.Pdf.wasm"];
     internal static IReadOnlyList<string> MarkdownHtml { get; } = [core, .. markdown, "OfficeIMO.MarkdownRenderer.wasm", "OfficeIMO.Markdown.Html.wasm", .. html];
     internal static IReadOnlyList<string> HtmlMarkdown { get; } = [core, .. markdown, "OfficeIMO.Markdown.Html.wasm", .. html];
-    internal static IReadOnlyList<string> MarkdownWord { get; } = [core, word, .. openXml, .. markdown, "OfficeIMO.Word.Markdown.wasm"];
+    internal static IReadOnlyList<string> MarkdownWord { get; } = [core, word, .. markdown, "OfficeIMO.Word.Markdown.wasm"];
     // A file with Mermaid fences also loads Naiad, which draws them as pictures through Skia.
     internal static IReadOnlyList<string> MarkdownWordDiagrams { get; } = [.. MarkdownWord, .. MermaidImage.Assemblies];
-    internal static IReadOnlyList<string> PdfWord { get; } = [core, word, .. openXml, pdf, "OfficeIMO.Pdf.Word.wasm"];
-    internal static IReadOnlyList<string> PdfExcel { get; } = [core, excel, .. openXml, pdf, "OfficeIMO.Pdf.Excel.wasm"];
-    internal static IReadOnlyList<string> PdfPowerPoint { get; } = [core, powerPoint, .. openXml, pdf, "OfficeIMO.Pdf.PowerPoint.wasm"];
+    internal static IReadOnlyList<string> PdfWord { get; } = [core, word, pdf, "OfficeIMO.Pdf.Word.wasm"];
+    internal static IReadOnlyList<string> PdfExcel { get; } = [core, excel, pdf, "OfficeIMO.Pdf.Excel.wasm"];
+    internal static IReadOnlyList<string> PdfPowerPoint { get; } = [core, powerPoint, pdf, "OfficeIMO.Pdf.PowerPoint.wasm"];
     internal static IReadOnlyList<string> PdfHtml { get; } = [core, pdf, .. html, "OfficeIMO.Html.Pdf.wasm"];
     internal static IReadOnlyList<string> PdfPng { get; } = [core, pdf];
     internal static IReadOnlyList<string> MarkdownPdf { get; } = [.. MarkdownHtml.Concat(HtmlPdf).Distinct()];
     // Likewise to PDF.
     internal static IReadOnlyList<string> MarkdownPdfDiagrams { get; } = [.. MarkdownPdf, .. MermaidImage.Assemblies];
-    internal static IReadOnlyList<string> TextWord { get; } = [core, word, .. openXml];
-    internal static IReadOnlyList<string> ExcelData { get; } = [core, excel, .. openXml];
+    internal static IReadOnlyList<string> TextWord { get; } = [core, word];
+    internal static IReadOnlyList<string> ExcelData { get; } = [core, excel];
 
     public void Register(ConversionRegistry registry)
     {

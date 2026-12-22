@@ -7,7 +7,7 @@ static class MarkdownRunner
     public static string ToHtml(string markdown, MarkdownFencedCodeBlockRenderer? mermaid = null)
     {
         Guard(markdown);
-        var options = MarkdownRendererPresets.CreateStrictMinimalPortable();
+        var options = MarkdownRendererPresets.CreateStrictMinimal(MarkdownProfile.Portable);
         options.MarkdownOverflowHandling = OverflowHandling.Throw;
         if (mermaid is not null)
         {
@@ -20,9 +20,11 @@ static class MarkdownRunner
     public static (string Markdown, IReadOnlyList<string> Notes) FromHtml(string html)
     {
         Guard(html);
+        OfficeConversionReport? report = null;
         var options = HtmlMarkdownExportOptions.CreatePortableProfile();
-        options.FailOnLoss = false;
-        var converted = HtmlConversionDocument.Parse(html).ToMarkdown(options, out var report);
+        options.LossPolicy = OfficeLossPolicy.Report;
+        options.OnReport = _ => report = _;
+        var converted = HtmlConversionDocument.Parse(html).ToMarkdown(options);
         return (converted.ToMarkdown(), Reports.Notes(report));
     }
 
@@ -41,7 +43,7 @@ static class MarkdownRunner
         await using var word = document.ToWord(
             new()
             {
-                FailOnLoss = false,
+                LossPolicy = OfficeLossPolicy.Report,
                 PreferNarrativeSingleLineDefinitions = true
             },
             cancel);

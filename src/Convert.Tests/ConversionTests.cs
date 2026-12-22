@@ -88,6 +88,15 @@ public class ConversionTests
             .Throws<UserInputException>();
     }
 
+    [Test]
+    public async Task DamagedPdfIsUserInput()
+    {
+        var conversion = Registry.Conversions.Single(_ => _.Id == "pdf-txt-officeimo");
+        var source = new Document("bad.pdf", "%PDF-1.7\nnot a PDF"u8.ToArray(), FileTypes.Pdf);
+        await Assert.That(async () => await conversion.RunAsync(source, conversion.CreateOptions(), new Progress<ConversionProgress>(), Cancel.None))
+            .Throws<UserInputException>();
+    }
+
     // OfficeIMO's diagnostics read as their messages, without the font-embedding byte counts.
     [Test]
     public async Task OfficeImoNotesAreMessages()
