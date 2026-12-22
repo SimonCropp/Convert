@@ -46,7 +46,7 @@
     <PackageVersion Include="HarfBuzzSharp" Version="15.0.0.100" />
     <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0.100" />
     <PackageVersion Include="Svg.Skia" Version="6.0.0" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="Tomlyn" Version="2.11.6" />
     <!-- Overlaps between packs, resolved to one version each. -->
     <PackageVersion Include="Krilla" Version="0.4.0" />
