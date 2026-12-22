@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <base href="/">
+    
+    <!-- Filled in by the build (OverrideHtmlAssetPlaceholders): dotnet.js. -->
+    <link href="_framework/dotnet.{fingerprint}.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-{integrity}">
     <link rel="preload" href="_content/Convert.Core/convert.css" as="style">
     <link rel="preload" href="css/app.css" as="style">
     <link rel="preload" href="_framework/blazor.webassembly.js" as="script">
@@ -18,6 +21,24 @@
     <link rel="stylesheet" href="_content/Morph.Blazor/morph.css">
     <link rel="stylesheet" href="_content/Convert.Core/convert.css">
     <link rel="stylesheet" href="css/app.css">
+    
+    <!-- Filled in by the build: the framework's fingerprinted modules. -->
+    <script type="importmap">{
+  "imports": {
+    "./_framework/dotnet.js": "./_framework/dotnet.{fingerprint}.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.{fingerprint}.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.{fingerprint}.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_framework/dotnet.js": "sha256-{integrity}",
+    "./_framework/dotnet.native.js": "sha256-{integrity}",
+    "./_framework/dotnet.native.{fingerprint}.js": "sha256-{integrity}",
+    "./_framework/dotnet.runtime.js": "sha256-{integrity}",
+    "./_framework/dotnet.runtime.{fingerprint}.js": "sha256-{integrity}",
+    "./_framework/dotnet.{fingerprint}.js": "sha256-{integrity}"
+  }
+}</script>
     <title>Convert</title>
   </head>
   <body>

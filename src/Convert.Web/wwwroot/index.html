@@ -7,9 +7,11 @@
     <title>Convert — files, in your browser</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <base href="/" />
+    <!-- Filled in by the build (OverrideHtmlAssetPlaceholders): dotnet.js. -->
+    <link rel="preload" id="webassembly" />
     <link rel="preload" href="_content/Convert.Core/convert.css" as="style" />
     <link rel="preload" href="css/app.css" as="style" />
-    <link rel="preload" href="_framework/blazor.webassembly.js" as="script" />
+    <link rel="preload" href="_framework/blazor.webassembly#[.{fingerprint}].js" as="script" />
     <link rel="preload" href="js/interop.js" as="script" />
     <!-- The loading screen's, first: app.css sets its colours (--blazor-boot-*). -->
     <link rel="stylesheet" href="_content/BlazorBoot/boot.css" />
@@ -18,6 +20,8 @@
     <link rel="stylesheet" href="_content/Morph.Blazor/morph.css" />
     <link rel="stylesheet" href="_content/Convert.Core/convert.css" />
     <link rel="stylesheet" href="css/app.css" />
+    <!-- Filled in by the build: the framework's fingerprinted modules. -->
+    <script type="importmap"></script>
 </head>
 
 <body>
@@ -36,7 +40,7 @@
         <a href="" class="reload">Reload</a>
         <a class="dismiss">X</a>
     </div>
-    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
     <script src="js/interop.js"></script>
     <!-- Written by BlazorBoot's build target: window.blazorBootVersion. -->
     <script src="blazor-boot-version.js"></script>

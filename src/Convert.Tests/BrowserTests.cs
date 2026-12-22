@@ -1,10 +1,14 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json.Nodes;
+
 /// <summary>
 /// The published, trimmed app in headless Chromium: boot loads no tool, one route per pack runs end to
 /// end with a download, and the home page looks right.
 /// </summary>
 // Each test boots a WebAssembly runtime; one at a time so boots don't contend and time out.
 [NotInParallel]
-public class BrowserTests
+public partial class BrowserTests
 {
     static WebApplication? app;
     static int port;
@@ -444,6 +448,49 @@ public class BrowserTests
             """);
         await Verify(page)
             .PageLoadState(null)
-            .UseParameters(dark, mobile);
+            .UseParameters(dark, mobile)
+            .AddScrubber("html", ScrubBuildOutput);
     }
+
+    // The build fills in the preload link and the import map with the framework's fingerprinted names and
+    // hashes, which change with every build, and lists the import map's entries in the order of those names.
+    static void ScrubBuildOutput(StringBuilder builder)
+    {
+        var html = Integrity.Replace(Fingerprint.Replace(builder.ToString(), ".{fingerprint}.js"), "sha256-{integrity}");
+        html = ImportMap.Replace(html, SortImportMap);
+        builder.Clear().Append(html);
+    }
+
+    static string SortImportMap(Match match)
+    {
+        var map = JsonNode.Parse(match.Groups["map"].Value)!.AsObject();
+        foreach (var (name, section) in map.ToList())
+        {
+            if (section is JsonObject entries)
+            {
+                map[name] = new JsonObject(
+                    entries
+                        .OrderBy(_ => _.Key, StringComparer.Ordinal)
+                        .Select(_ => KeyValuePair.Create(_.Key, _.Value?.DeepClone())));
+            }
+        }
+
+        return match.Groups["start"].Value + map.ToJsonString(importMapJson) + match.Groups["end"].Value;
+    }
+
+    static JsonSerializerOptions importMapJson = new()
+    {
+        WriteIndented = true,
+        NewLine = "\n",
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    [GeneratedRegex(@"\.[a-z0-9]{10}\.js")]
+    private static partial Regex Fingerprint { get; }
+
+    [GeneratedRegex("sha256-[A-Za-z0-9+/]{43}=")]
+    private static partial Regex Integrity { get; }
+
+    [GeneratedRegex("""(?<start><script type="importmap">)(?<map>.*?)(?<end></script>)""", RegexOptions.Singleline)]
+    private static partial Regex ImportMap { get; }
 }

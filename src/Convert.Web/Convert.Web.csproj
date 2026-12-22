@@ -32,6 +32,13 @@
     -->
     <WasmBuildNative>true</WasmBuildNative>
     <UseNativeHttpHandler>true</UseNativeHttpHandler>
+    <!--
+      index.html's placeholders are filled in by the build: the preload link (dotnet.js, fetched alongside
+      the page's scripts rather than once Blazor.start asks for it), the import map (which BlazorBoot reads
+      to preload its library initializer) and blazor.webassembly's fingerprint. A publish maps only the
+      modules whose file names carry their fingerprint, so static hosting serves every file it names.
+    -->
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

@@ -134,7 +134,7 @@ public class LazyLoadTests
     // Every assembly the published app's boot config names, loaded at boot or on first use.
     static List<string> PublishedAssemblies()
     {
-        var script = File.ReadAllText(Path.Combine(Fixtures.Wwwroot, "_framework", "dotnet.js"));
+        var script = File.ReadAllText(DotnetScriptPath());
         const string startMarker = "/*json-start*/";
         var start = script.IndexOf(startMarker, StringComparison.Ordinal);
         var end = script.IndexOf("/*json-end*/", StringComparison.Ordinal);
@@ -155,6 +155,25 @@ public class LazyLoadTests
         }
 
         return names;
+    }
+
+    // The publish names dotnet.js by its fingerprint (OverrideHtmlAssetPlaceholders), and _framework keeps
+    // earlier publishes' copies, so the one this publish's index.html maps it to in its import map.
+    static string DotnetScriptPath()
+    {
+        var html = File.ReadAllText(Path.Combine(Fixtures.Wwwroot, "index.html"));
+        const string startMarker = "<script type=\"importmap\">";
+        var start = html.IndexOf(startMarker, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            throw new InvalidOperationException("index.html has no import map: is OverrideHtmlAssetPlaceholders still set?");
+        }
+
+        start += startMarker.Length;
+        var end = html.IndexOf("</script>", start, StringComparison.Ordinal);
+        using var map = JsonDocument.Parse(html[start..end]);
+        var url = map.RootElement.GetProperty("imports").GetProperty("./_framework/dotnet.js").GetString()!;
+        return Path.Combine(Fixtures.Wwwroot, url.TrimStart('.', '/').Replace('/', Path.DirectorySeparatorChar));
     }
 
     // Mono lays a class out (and loads every assembly its fields name) on first touch, so the types touched
