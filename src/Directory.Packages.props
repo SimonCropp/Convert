@@ -8,14 +8,14 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
-    <PackageVersion Include="BlazorBoot" Version="1.0.4" />
+    <PackageVersion Include="BlazorBoot" Version="1.0.5" />
     <PackageVersion Include="IconifyBundle.Blazor" Version="1.5.0" />
     <PackageVersion Include="IconifyBundle.Lucide" Version="1.5.0" />
     <PackageVersion Include="ProjectDefaults" Version="1.0.195" />
 
     <!-- Tools wrapped by the packs. -->
     <PackageVersion Include="Markdig" Version="1.8.0" />
-    <PackageVersion Include="OpenXmlHtml" Version="1.7.8" />
+    <PackageVersion Include="OpenXmlHtml" Version="2.0.0" />
     <PackageVersion Include="Morph.Blazor" Version="1.48.1" />
     <PackageVersion Include="Morph.Blazor.Pdf" Version="1.48.1" />
     <PackageVersion Include="Naiad" Version="2.4.1" />
@@ -51,7 +51,7 @@
     <!-- Overlaps between packs, resolved to one version each. -->
     <PackageVersion Include="Krilla" Version="0.4.0" />
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
-    <PackageVersion Include="AngleSharp" Version="1.11.2" />
+    <PackageVersion Include="AngleSharp" Version="1.11.3" />
 
     <!-- Tests. -->
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
@@ -60,7 +60,7 @@
     <PackageVersion Include="Verify.Bunit" Version="14.1.0" />
     <PackageVersion Include="Verify.Playwright" Version="3.4.1" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
-    <PackageVersion Include="TUnit" Version="1.95.8" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
     <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
     <PackageVersion Include="DiffEngine" Version="21.2.4" />
     <PackageVersion Include="ProjectFiles" Version="1.8.2" />
