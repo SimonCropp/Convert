@@ -204,7 +204,7 @@ public partial class BrowserTests
         await ConvertAndDownloadAsync(page, target, tool, extension);
     }
 
-    // OpenXmlHtml (html→docx) and the Browser pack's canvas (svg→png): sources with no sample.
+    // OfficeOpenXml.Html (html→docx) and the Browser pack's canvas (svg→png): sources with no sample.
     [Test]
     public async Task PastedHtmlConvertsToDocx()
     {
@@ -215,7 +215,7 @@ public partial class BrowserTests
         await page.FillAsync(".paste-panel textarea", "<h1>Hello</h1><p>From <b>HTML</b>.</p>");
         await page.SelectOptionAsync("#paste-type", "html");
         await page.ClickAsync("button:has-text('Use text')");
-        await ConvertAndDownloadAsync(page, "DOCX", "OpenXmlHtml", ".docx");
+        await ConvertAndDownloadAsync(page, "DOCX", "OfficeOpenXml.Html", ".docx");
     }
 
     [Test]

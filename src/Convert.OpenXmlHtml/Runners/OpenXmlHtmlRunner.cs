@@ -1,4 +1,4 @@
-/// <summary>The only place OpenXmlHtml's namespace is used.</summary>
+/// <summary>The only place OfficeOpenXml.Html's namespace is used.</summary>
 static class OpenXmlHtmlRunner
 {
     public static (byte[] Bytes, IReadOnlyList<string> Notes) ToDocx(string html, HtmlDocxOptions options)

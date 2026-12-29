@@ -1,11 +1,11 @@
-/// <summary>HTML to Word with OpenXmlHtml.</summary>
+/// <summary>HTML to Word with OfficeOpenXml.Html.</summary>
 public sealed class OpenXmlHtmlPack : IPack
 {
     public static Tool Tool { get; } = new(
         "openxmlhtml",
-        "OpenXmlHtml",
+        "OfficeOpenXml.Html",
         "Converts HTML into native Word paragraphs, tables, lists and styles.",
-        "https://github.com/SimonCropp/OpenXmlHtml");
+        "https://github.com/Papyrine/OfficeOpenXml");
 
     internal static IReadOnlyList<string> Assemblies { get; } =
     [

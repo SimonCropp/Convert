@@ -13,7 +13,7 @@ the device: every conversion runs in .NET on WebAssembly.
 | Word, Excel, PowerPoint | PDF, PNG, HTML, Markdown, text | Morph, OfficeIMO (PDF) |
 | Publisher | PDF | OfficeIMO |
 | PDF | Word, Excel, PowerPoint, HTML, PNG, Markdown, text | OfficeIMO |
-| HTML | PDF, Word, Markdown | OfficeIMO, OpenXmlHtml |
+| HTML | PDF, Word, Markdown | OfficeIMO, OfficeOpenXml.Html |
 | Markdown | HTML, Word, PDF | Markdig, OfficeIMO |
 | Text | PDF, Word | OfficeIMO |
 | Mermaid | SVG, PNG, PDF | Naiad (PDF drawn by Skia) |
