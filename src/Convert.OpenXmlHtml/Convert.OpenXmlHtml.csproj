@@ -7,7 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Convert.Core\Convert.Core.csproj" />
-    <PackageReference Include="OpenXmlHtml" />
+    <PackageReference Include="OfficeOpenXml.Html" />
     <PackageReference Include="IconifyBundle.Blazor" />
     <PackageReference Include="IconifyBundle.Lucide" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
