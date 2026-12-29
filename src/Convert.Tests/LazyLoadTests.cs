@@ -14,12 +14,15 @@ public class LazyLoadTests
     // Referenced in metadata but trimmed out of the published app: nothing the trimmer keeps of
     // ImageSharp.Drawing reaches PolygonClipper, so it is not shipped, and a lazy entry for it fails the
     // publish (BLAZORSDK1001). Morph.Blazor rooted it, and so kept it, until 1.42. PolygonClipperIsTrimmedOut
-    // fails if it is shipped again.
+    // fails if it is shipped again. OfficeIMO.Json, which OfficeIMO.Yaml and OfficeIMO.Toml reference, is trimmed
+    // out the same way, and OfficeImoJsonIsTrimmedOut is its check.
     static bool NeverLoaded(string assembly, AssemblyName reference) =>
         (assembly == "Parlot" &&
          reference.Name!.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal)) ||
         (assembly == "SixLabors.ImageSharp.Drawing" &&
-         reference.Name == "SixLabors.PolygonClipper");
+         reference.Name == "SixLabors.PolygonClipper") ||
+        (assembly is "OfficeIMO.Yaml" or "OfficeIMO.Toml" &&
+         reference.Name == "OfficeIMO.Json");
 
     static bool IsEager(AssemblyName name)
     {
@@ -129,6 +132,16 @@ public class LazyLoadTests
         var shipped = PublishedAssemblies();
         await Assert.That(shipped).Contains("SixLabors.ImageSharp.Drawing.wasm");
         await Assert.That(shipped).DoesNotContain("SixLabors.PolygonClipper.wasm");
+    }
+
+    // The same for OfficeIMO.Json. If it is shipped, declare it (OfficeImoPack, the csproj lazy list) and drop
+    // its exception.
+    [Test]
+    public async Task OfficeImoJsonIsTrimmedOut()
+    {
+        var shipped = PublishedAssemblies();
+        await Assert.That(shipped).Contains("OfficeIMO.Yaml.wasm");
+        await Assert.That(shipped).DoesNotContain("OfficeIMO.Json.wasm");
     }
 
     // Every assembly the published app's boot config names, loaded at boot or on first use.

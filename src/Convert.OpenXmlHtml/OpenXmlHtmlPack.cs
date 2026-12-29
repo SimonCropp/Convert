@@ -9,10 +9,8 @@ public sealed class OpenXmlHtmlPack : IPack
 
     internal static IReadOnlyList<string> Assemblies { get; } =
     [
-        "OpenXmlHtml.wasm",
-        "OpenXmlKit.wasm",
-        "DocumentFormat.OpenXml.wasm",
-        "DocumentFormat.OpenXml.Framework.wasm",
+        "OfficeOpenXml.Html.wasm",
+        "OfficeOpenXml.wasm",
         "System.IO.Packaging.wasm",
         "AngleSharp.wasm"
     ];

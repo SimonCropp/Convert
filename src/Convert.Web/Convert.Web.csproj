@@ -67,13 +67,12 @@
 
   <!--
     Rooted whole. Every Convert.* pack is tiny glue whose components are reached only through
-    DynamicComponent (a Type), which the trimmer cannot follow. OpenXmlHtml and OpenXmlKit are not
-    verified trim-safe, and rooting them also keeps whatever they reach in OpenXml and AngleSharp.
+    DynamicComponent (a Type), which the trimmer cannot follow. OfficeOpenXml.Html is not
+    verified trim-safe, and rooting it also keeps whatever it reaches in OfficeOpenXml and AngleSharp.
     Rooting is an ILLink input and lazy loading a manifest input, so an assembly can be both.
   -->
   <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
-    <TrimmerRootAssembly Include="OpenXmlHtml" />
-    <TrimmerRootAssembly Include="OpenXmlKit" />
+    <TrimmerRootAssembly Include="OfficeOpenXml.Html" />
     <TrimmerRootAssembly Include="Convert.Core" />
     <TrimmerRootAssembly Include="Convert.Browser" />
     <TrimmerRootAssembly Include="Convert.Data" />
@@ -107,8 +106,7 @@
     <!-- Shared by several packs. -->
     <BlazorWebAssemblyLazyLoad Include="AngleSharp.wasm" />
     <BlazorWebAssemblyLazyLoad Include="AngleSharp.Css.wasm" />
-    <BlazorWebAssemblyLazyLoad Include="DocumentFormat.OpenXml.wasm" />
-    <BlazorWebAssemblyLazyLoad Include="DocumentFormat.OpenXml.Framework.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="OfficeOpenXml.wasm" />
     <BlazorWebAssemblyLazyLoad Include="System.IO.Packaging.wasm" />
     <BlazorWebAssemblyLazyLoad Include="System.IO.Hashing.wasm" />
     <BlazorWebAssemblyLazyLoad Include="SixLabors.ImageSharp.wasm" />
@@ -121,9 +119,8 @@
     <BlazorWebAssemblyLazyLoad Include="Parlot.wasm" />
     <!-- GeoConvert. -->
     <BlazorWebAssemblyLazyLoad Include="GeoConvert.wasm" />
-    <!-- OpenXmlHtml. -->
-    <BlazorWebAssemblyLazyLoad Include="OpenXmlHtml.wasm" />
-    <BlazorWebAssemblyLazyLoad Include="OpenXmlKit.wasm" />
+    <!-- OfficeOpenXml.Html. -->
+    <BlazorWebAssemblyLazyLoad Include="OfficeOpenXml.Html.wasm" />
     <!-- Morph. -->
     <BlazorWebAssemblyLazyLoad Include="Morph.Blazor.wasm" />
     <BlazorWebAssemblyLazyLoad Include="Morph.wasm" />

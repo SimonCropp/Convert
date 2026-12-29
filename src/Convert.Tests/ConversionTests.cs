@@ -119,16 +119,6 @@ public class ConversionTests
         </body></html>
         """;
 
-    // When this fails, OfficeIMO converts these tables itself (https://github.com/EvotecIT/OfficeIMO/pull/4676 has
-    // shipped): delete HtmlTableDisplay, its use in WordRunner.Html, and this test.
-    [Test]
-    public async Task OfficeImoStillRejectsSpansInBlockTables()
-    {
-        var exception = await Assert.That(() => HtmlConversionDocument.Parse(blockTablePage).ToPdf(new()))
-            .Throws<ArgumentException>();
-        await Assert.That(exception!.Message).StartsWith("Canvas structure spans are valid only for table cells");
-    }
-
     [Test]
     public async Task HtmlWithSpansInBlockTablesConverts()
     {
