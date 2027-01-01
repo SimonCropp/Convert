@@ -455,10 +455,10 @@ public partial class BrowserTests
             .AddScrubber("html", ScrubBuildOutput);
     }
 
-    // The build fills in the preload link and the import map with the fingerprinted names and hashes of the
+    // The build fills in the preload links and the import map with the fingerprinted names and hashes of the
     // framework and BlazorBoot.lib.module.js, which change with every build, and lists the import map's entries
-    // in the order of those names. boot.js preloads the module from the import map, at the server's address,
-    // whose port changes with every run.
+    // in the order of those names. boot.js links the module as well, from the import map and at the server's
+    // address, whose port changes with every run.
     static void ScrubBuildOutput(StringBuilder builder)
     {
         var html = Fingerprint.Replace(builder.ToString(), ".{fingerprint}");
