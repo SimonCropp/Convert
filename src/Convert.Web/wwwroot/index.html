@@ -7,7 +7,10 @@
     <title>Convert — files, in your browser</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <base href="/" />
-    <!-- Filled in by the build (OverrideHtmlAssetPlaceholders): the scripts the runtime starts with. -->
+    <!-- Filled in by the build (OverrideHtmlAssetPlaceholders): the framework's fingerprinted modules. -->
+    <script type="importmap"></script>
+    <!-- Filled in by the build: the modules the runtime starts with, which BlazorBoot has linked as
+         modulepreload only where this is below the import map. -->
     <link rel="preload" id="webassembly" />
     <link rel="preload" href="_content/Convert.Core/convert.css" as="style" />
     <link rel="preload" href="css/app.css" as="style" />
@@ -20,8 +23,6 @@
     <link rel="stylesheet" href="_content/Morph.Blazor/morph.css" />
     <link rel="stylesheet" href="_content/Convert.Core/convert.css" />
     <link rel="stylesheet" href="css/app.css" />
-    <!-- Filled in by the build: the framework's fingerprinted modules. -->
-    <script type="importmap"></script>
 </head>
 
 <body>
