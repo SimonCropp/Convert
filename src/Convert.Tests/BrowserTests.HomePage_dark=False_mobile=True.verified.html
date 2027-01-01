@@ -6,26 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <base href="/">
     
-    <!-- Filled in by the build (OverrideHtmlAssetPlaceholders): the scripts the runtime starts with. -->
-    <link href="_framework/dotnet.{fingerprint}.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-{integrity}">
-    <link href="_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js" rel="preload" as="script" crossorigin="anonymous" integrity="sha256-{integrity}">
-    <link href="_framework/dotnet.native.{fingerprint}.js" rel="preload" as="script" crossorigin="anonymous" integrity="sha256-{integrity}">
-    <link href="_framework/dotnet.runtime.{fingerprint}.js" rel="preload" as="script" crossorigin="anonymous" integrity="sha256-{integrity}">
-    <link rel="preload" href="_content/Convert.Core/convert.css" as="style">
-    <link rel="preload" href="css/app.css" as="style">
-    <link rel="preload" href="_framework/blazor.webassembly.js" as="script">
-    <link rel="preload" href="js/interop.js" as="script">
-    
-    <!-- The loading screen's, first: app.css sets its colours (--blazor-boot-*). -->
-    <link rel="stylesheet" href="_content/BlazorBoot/boot.css">
-    
-    <!-- Morph's viewer stylesheet (75 KB) is linked eagerly; its fonts are not preloaded, since only
-         Office files need them and they are 940 KB. Core's then this app's, so each can override the last. -->
-    <link rel="stylesheet" href="_content/Morph.Blazor/morph.css">
-    <link rel="stylesheet" href="_content/Convert.Core/convert.css">
-    <link rel="stylesheet" href="css/app.css">
-    
-    <!-- Filled in by the build: the framework's fingerprinted modules. -->
+    <!-- Filled in by the build (OverrideHtmlAssetPlaceholders): the framework's fingerprinted modules. -->
     <script type="importmap">{
   "imports": {
     "./_content/BlazorBoot/BlazorBoot.lib.module.js": "./_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js",
@@ -45,6 +26,26 @@
     "./_framework/dotnet.{fingerprint}.js": "sha256-{integrity}"
   }
 }</script>
+    
+    <!-- Filled in by the build: the modules the runtime starts with, which BlazorBoot has linked as
+         modulepreload only where this is below the import map. -->
+    <link href="_framework/dotnet.{fingerprint}.js" rel="modulepreload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-{integrity}">
+    <link href="_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js" rel="modulepreload" as="script" crossorigin="anonymous" integrity="sha256-{integrity}">
+    <link href="_framework/dotnet.native.{fingerprint}.js" rel="modulepreload" as="script" crossorigin="anonymous" integrity="sha256-{integrity}">
+    <link href="_framework/dotnet.runtime.{fingerprint}.js" rel="modulepreload" as="script" crossorigin="anonymous" integrity="sha256-{integrity}">
+    <link rel="preload" href="_content/Convert.Core/convert.css" as="style">
+    <link rel="preload" href="css/app.css" as="style">
+    <link rel="preload" href="_framework/blazor.webassembly.js" as="script">
+    <link rel="preload" href="js/interop.js" as="script">
+    
+    <!-- The loading screen's, first: app.css sets its colours (--blazor-boot-*). -->
+    <link rel="stylesheet" href="_content/BlazorBoot/boot.css">
+    
+    <!-- Morph's viewer stylesheet (75 KB) is linked eagerly; its fonts are not preloaded, since only
+         Office files need them and they are 940 KB. Core's then this app's, so each can override the last. -->
+    <link rel="stylesheet" href="_content/Morph.Blazor/morph.css">
+    <link rel="stylesheet" href="_content/Convert.Core/convert.css">
+    <link rel="stylesheet" href="css/app.css">
     <link rel="modulepreload" href="{url}/_content/BlazorBoot/BlazorBoot.{fingerprint}.lib.module.js" integrity="sha256-{integrity}">
     <title>Convert</title>
   </head>

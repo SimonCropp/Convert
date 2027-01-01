@@ -40,7 +40,7 @@ static class MarkdigRunner
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <style>
-          body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem; color: #222; }
+          body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem; color: #222; }
           pre, code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em; }
           pre { background: #f5f5f5; padding: 0.75rem; overflow: auto; border-radius: 4px; }
           table { border-collapse: collapse; } th, td { border: 1px solid #ccc; padding: 0.3rem 0.6rem; }
